@@ -1,0 +1,22 @@
+#!/bin/bash
+#SBATCH --job-name=AEA_R1_90ns
+#SBATCH --account=def-vasilisa
+#SBATCH --gres=gpu:h100_1g.10gb:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=05:00:00
+#SBATCH --output=slurm_logs/AEA_R1_90ns_%j.out
+#SBATCH --error=slurm_logs/AEA_R1_90ns_%j.err
+
+set -euo pipefail
+cd ~/cannabinoid_receptor_modeling
+
+module --force purge
+module load StdEnv/2023 gcc/12.3 openmpi/4.1.5 python/3.11 openmm/8.5.2
+
+python scripts/run_CB1_checkpoint_continuation.py \
+  --pdb systems/AEA_CB1/replicas/R1/AEA_CB1_prod_70to80ns_R1_final.pdb \
+  --system systems/AEA_CB1/AEA_CB1_POPC_system.xml \
+  --checkpoint systems/AEA_CB1/replicas/R1/AEA_CB1_prod_70to80ns_R1.chk \
+  --prefix systems/AEA_CB1/replicas/R1/AEA_CB1_prod_80to90ns_R1 \
+  --steps 5000000
